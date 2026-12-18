@@ -1,0 +1,345 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Rendimiento Estudiantil</title>
+
+    <style>
+        :root {
+            --verde: #176b55;
+            --oscuro: #104c3d;
+            --fondo: #f3f7f5;
+            --texto: #20332d;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--fondo);
+            color: var(--texto);
+        }
+
+        header {
+            background: linear-gradient(120deg, var(--oscuro), var(--verde));
+            color: white;
+            padding: 30px 18px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0 0 8px;
+        }
+
+        main {
+            width: min(1120px, 94%);
+            margin: 26px auto;
+        }
+
+        .panel {
+            background: white;
+            padding: 24px;
+            margin-bottom: 22px;
+            border: 1px solid #dce8e2;
+            border-radius: 14px;
+            box-shadow: 0 5px 18px #163c2b0d;
+        }
+
+        h2 {
+            color: var(--oscuro);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 7px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd9d2;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .ayuda {
+            color: #65776f;
+            font-size: 13px;
+        }
+
+        .botones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            border: 0;
+            border-radius: 8px;
+            padding: 12px 17px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .principal {
+            background: var(--verde);
+            color: white;
+        }
+
+        .limpiar {
+            background: #eaf1ed;
+        }
+
+        .borrar {
+            background: #a63c3c;
+            color: white;
+        }
+
+        .error {
+            padding: 12px;
+            margin-bottom: 16px;
+            border-radius: 8px;
+            color: #8c2525;
+            background: #fff0f0;
+            border: 1px solid #efc2c2;
+        }
+
+        .resumen {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin: 18px 0 24px;
+        }
+
+        .dato {
+            padding: 17px;
+            background: #edf6f1;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .dato strong {
+            display: block;
+            color: var(--oscuro);
+            font-size: 28px;
+        }
+
+        .tabla {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #e4ece7;
+            text-align: left;
+        }
+
+        th {
+            background: #edf5f0;
+            color: var(--oscuro);
+        }
+
+        .vacio {
+            text-align: center;
+            padding: 24px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #718078;
+        }
+
+        @media (max-width: 650px) {
+            .grid, .resumen {
+                grid-template-columns: 1fr;
+            }
+
+            .panel {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Control de Rendimiento Estudiantil</h1>
+    <p>Registro de calificaciones y seguimiento de asistencia</p>
+</header>
+
+<main>
+
+    <section class="panel">
+        <h2>Registrar estudiante</h2>
+
+        {% if mensaje_error %}
+            <div class="error">{{ mensaje_error }}</div>
+        {% endif %}
+
+        <form method="POST">
+            <div class="grid">
+
+                <div>
+                    <label for="nombre">Nombre y apellido</label>
+                    <input id="nombre" name="nombre"
+                           type="text" required
+                           placeholder="Ej. Andrea López">
+                </div>
+
+                <div>
+                    <label for="nota_parcial">Nota de medio ciclo (0 a 10)</label>
+                    <input id="nota_parcial" name="nota_parcial"
+                           type="number" min="0" max="10"
+                           step="0.01" required>
+                </div>
+
+                <div>
+                    <label for="nota_final">Nota de fin de ciclo (0 a 10)</label>
+                    <input id="nota_final" name="nota_final"
+                           type="number" min="0" max="10"
+                           step="0.01" required>
+                </div>
+
+                <div>
+                    <label for="asistencia">Asistencia (0 a 100)</label>
+                    <input id="asistencia" name="asistencia"
+                           type="number" min="0" max="100"
+                           step="0.01" required>
+                </div>
+
+                <div>
+                    <label for="nota_supletoria">
+                        Nota de recuperación
+                    </label>
+
+                    <input id="nota_supletoria"
+                           name="nota_supletoria"
+                           type="number" min="0" max="10"
+                           step="0.01"
+                           placeholder="Si corresponde">
+
+                    <p class="ayuda">
+                        Se solicita cuando el promedio está entre 4 y menos de 7
+                        y la asistencia es de al menos 75%.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="botones">
+                <button class="principal" type="submit"
+                        name="accion" value="registrar">
+                    Guardar estudiante
+                </button>
+
+                <button class="limpiar" type="reset">
+                    Limpiar campos
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2>Resumen general</h2>
+
+        <div class="resumen">
+            <div class="dato">
+                <strong>{{ cantidad }}</strong>
+                Estudiantes registrados
+            </div>
+
+            <div class="dato">
+                <strong>{{ aprobados }}</strong>
+                Aprobados
+            </div>
+
+            <div class="dato">
+                <strong>{{ reprobados }}</strong>
+                Reprobados
+            </div>
+        </div>
+
+        <h2>Detalle de calificaciones</h2>
+
+        {% if estudiantes %}
+        <div class="tabla">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Estudiante</th>
+                        <th>Medio ciclo</th>
+                        <th>Fin de ciclo</th>
+                        <th>Asistencia</th>
+                        <th>Promedio</th>
+                        <th>Prom. recuperación</th>
+                        <th>Resultado</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for estudiante in estudiantes %}
+                    <tr>
+                        <td>{{ estudiante.nombre }}</td>
+                        <td>{{ estudiante.nota_parcial }}</td>
+                        <td>{{ estudiante.nota_final }}</td>
+                        <td>{{ estudiante.asistencia }}%</td>
+                        <td>{{ estudiante.promedio }}</td>
+                        <td>{{ estudiante.promedio_supletorio }}</td>
+                        <td>{{ estudiante.resultado }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+        <form method="POST" class="botones"
+              onsubmit="return confirm('¿Desea eliminar todos los registros?');">
+
+            <button class="borrar" type="submit"
+                    name="accion" value="reiniciar">
+                Eliminar registros
+            </button>
+
+        </form>
+
+        {% else %}
+            <p class="vacio">
+                Todavía no hay estudiantes registrados.
+                Utilice el formulario para comenzar.
+            </p>
+        {% endif %}
+
+    </section>
+
+</main>
+
+<footer>
+    Proyecto académico · Control de rendimiento estudiantil
+</footer>
+
+</body>
+</html>
